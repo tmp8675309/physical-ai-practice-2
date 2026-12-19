@@ -2,32 +2,63 @@
 
 План экспериментов с обучением PPO в симуляции PandaPickCube (MuJoCo Playground). Цель — выяснить, как масштаб сбора опыта, веса функции награды и шаг обновления PPO влияют на перенос куба к цели.
 
-**Статус: подготовлен план. Обучение и инференс не проводились.** Знак «—» в полях результатов означает, что измерений нет.
+**Статус:** код и план подготовлены. Обучение и инференс не проводились. Знак «—» в полях результатов означает, что измерений нет.
+
+В основе проекта — [официальный шаблон Practice_1 Яндекс Практикума](https://sourcecraft.dev/practicum/ap-physicalai-1/commit/70ea0fe0e039846126bd0f87f38738b710a0d515).
+
+## Инструменты
+
+| Файл | Назначение |
+| --- | --- |
+| [`config.py`](config.py), [`device_utils.py`](device_utils.py) | Конфигурация среды и сетей PPO, выбор устройства JAX и PyTorch |
+| [`train.py`](train.py), [`train.ipynb`](train.ipynb) | Обучение в Docker и Colab, сохранение конфигурации, чекпоинтов и событий TensorBoard |
+| [`inference.py`](inference.py) | Оценка чекпоинта, подсчёт SR, визуализация, запись MP4 |
+| [`mujoco_sim.py`](mujoco_sim.py), [`panda_teleop.py`](panda_teleop.py) | Пример MuJoCo и ручное управление Panda |
+| [`environment/`](environment), [`scripts/`](scripts) | Docker для CPU и GPU, виртуальный экран, VNC/noVNC, запуск и остановка контейнера |
+| [`tests/`](tests) | Проверки среды и обучения из учебного шаблона |
+
+В Git Bash, WSL2 или Linux из корня проекта:
+
+```bash
+bash scripts/run_container.sh --gpu  # или --cpu для симуляции и инференса
+```
+
+В контейнере можно открыть симулятор командой `python3 mujoco_sim.py` и ручное управление командой `python3 panda_teleop.py`. Окно доступно на [noVNC](http://localhost:6080/vnc.html), VNC — на `localhost:5900`. Для удалённой ВМ используйте SSH-туннель. Для остановки контейнеров запустите `bash scripts/kill_container.sh` на хосте.
 
 ## Настройки и таблица наблюдений
 
-Базовый вариант использует стандартные настройки `Practice_1`. Каждый следующий вариант меняет один параметр относительно `baseline`. Для сопоставления следует сохранить остальные настройки, версию кода и начальные условия оценки.
+Baseline использует стандартные настройки шаблона. Команды рассчитаны на GPU, где исходное количество сред — 4096. Каждый вариант меняет один параметр. Для сопоставления сохраните остальные настройки, версию кода и начальные условия оценки.
 
-| Эксперимент | Изменение в `train.py` | Команда запуска | Финальный `mean_reward` | Δ награды к baseline | SR из 10 | Δ SR, п. п. | Время | Поведение |
-| --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
-| `baseline` | Стандартная конфигурация | `python3 train.py --exp_name baseline` | — | — | — | — | — | — |
-| `num_envs_2048` | Без правок. 2048 сред вместо 4096 | `python3 train.py --num_envs 2048 --exp_name num_envs_2048` | — | — | — | — | — | — |
-| `box_target_strong` | `env_cfg.reward_config.scales.box_target = 40.0` вместо `8.0` | `python3 train.py --exp_name box_target_strong` | — | — | — | — | — | — |
-| `qpos_strong` | `env_cfg.reward_config.scales.robot_target_qpos = 30.0` вместо `0.3` | `python3 train.py --exp_name qpos_strong` | — | — | — | — | — | — |
-| `learning_rate_half` | `cfg_dict["algorithm"]["learning_rate"] *= 0.5` | `python3 train.py --exp_name learning_rate_half` | — | — | — | — | — | — |
+| Эксперимент | Команда запуска | Финальный `mean_reward` | Δ награды к baseline | SR из 10 | Δ SR, п. п. | Время | Поведение |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| `baseline` | `python3 train.py --exp_name baseline` | — | — | — | — | — | — |
+| `num_envs_2048` | `python3 train.py --exp_name num_envs_2048 --num_envs 2048` | — | — | — | — | — | — |
+| `box_target_strong` | `python3 train.py --exp_name box_target_strong --reward-weight box_target=40` | — | — | — | — | — | — |
+| `qpos_strong` | `python3 train.py --exp_name qpos_strong --reward-weight robot_target_qpos=30` | — | — | — | — | — | — |
+| `learning_rate_half` | `python3 train.py --exp_name learning_rate_half --learning-rate-scale 0.5` | — | — | — | — | — | — |
 
-Веса награды задаются до создания среды. Шаг PPO меняется после `build_runner_cfg(...)`, до создания объекта, который запускает обучение. В Colab тем же вариантам соответствуют `EXP_NAME`, `NUM_ENVS` и правки в ячейках конфигурации `train.ipynb`.
+`--num_envs` и `--max_iters` задают число сред и итераций. `--reward-weight` меняет указанный вес до создания среды. `--learning-rate-scale` применяется после `build_runner_cfg(...)`. Для каждого запуска `config.json` хранит настройки PPO, а `experiment.json` — параметры запуска и веса награды.
+
+В [Colab](https://colab.research.google.com/github/tmp8675309/physical-ai-practice-2/blob/main/train.ipynb) выберите GPU и задайте `EXP_NAME` в ячейке настроек. Для вариантов из таблицы меняйте соответственно `NUM_ENVS = 2048`, `REWARD_WEIGHTS = {"box_target": 40.0}`, `REWARD_WEIGHTS = {"robot_target_qpos": 30.0}` или `LEARNING_RATE_SCALE = 0.5`. Между опытами возвращайте остальные параметры к baseline. Ноутбук самодостаточен. Для инференса перенесите папку запуска из `logs` в локальный проект.
 
 ## Оценка модели
 
-1. Записать `mean_reward` на последней итерации и общее время обучения. По графику TensorBoard описать рост, плато и колебания.
-2. Взять последний чекпоинт каждого варианта и оценить его на одних и тех же 10 начальных условиях. Пример команды для проекта `Practice_1`:
+1. Запишите `mean_reward` на последней итерации и общее время обучения. Откройте кривую через TensorBoard.
 
-   ```sh
-   python3 inference.py --checkpoint logs/<exp_name>/model_<iteration>.pt --episodes 10
+   ```bash
+   tensorboard --logdir logs --bind_all
    ```
 
-3. Посчитать SR как долю эпизодов, в которых в конце расстояние от куба до цели меньше 0,05 м. Отдельно записать, приближается ли гриппер к кубу, поднимает ли его и доставляет ли к цели.
+   На хосте откройте [TensorBoard](http://localhost:6006). В Colab есть отдельная ячейка для TensorBoard.
+
+2. Возьмите последний чекпоинт каждого варианта и оцените его на одинаковых 10 начальных условиях. Пример для baseline при стандартном числе итераций:
+
+   ```bash
+   python3 inference.py --checkpoint logs/baseline/model_1000.pt --episodes 10 --seed 42
+   python3 inference.py --checkpoint logs/baseline/model_1000.pt --episodes 10 --seed 42 --record logs/baseline/video.mp4
+   ```
+
+3. SR — доля эпизодов, в которых в конце расстояние от куба до цели меньше 0,05 м. Отдельно отметьте, подходит ли гриппер к кубу, поднимает ли его и доставляет ли к цели.
 
 ## Что сравниваем
 
