@@ -1,0 +1,131 @@
+{
+  "baseline": {
+    "status": "complete",
+    "revision": "728ffd28a43e19b940b23f913623d745850cf1e2",
+    "num_envs": 4096,
+    "max_iters": 1001,
+    "training_seconds": 4548.906832474,
+    "mean_reward": {
+      "tag": "Train/mean_reward",
+      "step": 1000,
+      "value": 1346.032958984375
+    },
+    "checkpoint": "model_1000.pt",
+    "options": [],
+    "inference": {
+      "seed": 42,
+      "episodes": [
+        {
+          "seed": 42,
+          "reward": 1488.4921361804008,
+          "grasped": true,
+          "success": true,
+          "final_distance_m": 0.008583709922892379,
+          "max_cube_z_m": 0.2683335244655609,
+          "max_displacement_m": 0.24202001527849087
+        },
+        {
+          "seed": 43,
+          "reward": 1556.7295972704887,
+          "grasped": true,
+          "success": true,
+          "final_distance_m": 0.007909450593371775,
+          "max_cube_z_m": 0.41044649481773376,
+          "max_displacement_m": 0.39025101819231467
+        },
+        {
+          "seed": 44,
+          "reward": 1470.782205402851,
+          "grasped": true,
+          "success": true,
+          "final_distance_m": 0.008456994899292017,
+          "max_cube_z_m": 0.343722403049469,
+          "max_displacement_m": 0.43561584929883
+        },
+        {
+          "seed": 45,
+          "reward": 1210.589653789997,
+          "grasped": true,
+          "success": false,
+          "final_distance_m": 0.050471909704977246,
+          "max_cube_z_m": 0.2711552381515503,
+          "max_displacement_m": 0.3510035021865628
+        },
+        {
+          "seed": 46,
+          "reward": 1583.7272654771805,
+          "grasped": true,
+          "success": true,
+          "final_distance_m": 0.006564895636549578,
+          "max_cube_z_m": 0.31544268131256104,
+          "max_displacement_m": 0.4090507125853911
+        },
+        {
+          "seed": 47,
+          "reward": 1622.2161232829094,
+          "grasped": true,
+          "success": true,
+          "final_distance_m": 0.00605803832686315,
+          "max_cube_z_m": 0.30085891485214233,
+          "max_displacement_m": 0.30929219002102853
+        },
+        {
+          "seed": 48,
+          "reward": 1480.9086219072342,
+          "grasped": true,
+          "success": true,
+          "final_distance_m": 0.011361308103973995,
+          "max_cube_z_m": 0.33914715051651,
+          "max_displacement_m": 0.3758148022067044
+        },
+        {
+          "seed": 49,
+          "reward": 1351.1774104237556,
+          "grasped": true,
+          "success": true,
+          "final_distance_m": 0.03305426280314802,
+          "max_cube_z_m": 0.3833329379558563,
+          "max_displacement_m": 0.40922068591525845
+        },
+        {
+          "seed": 50,
+          "reward": 586.8172792196274,
+          "grasped": true,
+          "success": true,
+          "final_distance_m": 0.00799627774386205,
+          "max_cube_z_m": 0.41362178325653076,
+          "max_displacement_m": 0.3931780007926826
+        },
+        {
+          "seed": 51,
+          "reward": 1600.7450113296509,
+          "grasped": true,
+          "success": true,
+          "final_distance_m": 0.003152597378360465,
+          "max_cube_z_m": 0.33417239785194397,
+          "max_displacement_m": 0.38764964928450274
+        }
+      ],
+      "successes": 9,
+      "grasps": 10,
+      "success_threshold_m": 0.05,
+      "mean_final_distance_m": 0.014360944511329068
+    },
+    "reported_training_seconds": 4456,
+    "experiment_config": {
+      "experiment": "baseline",
+      "environment": "PandaPickCube",
+      "num_envs": 4096,
+      "max_iters": 1001,
+      "seed": 1,
+      "reward_weights": {
+        "box_target": 8.0,
+        "gripper_box": 4.0,
+        "no_floor_collision": 0.25,
+        "robot_target_qpos": 0.3
+      },
+      "learning_rate_scale": 1.0,
+      "initial_learning_rate": 0.001
+    }
+  }
+}
