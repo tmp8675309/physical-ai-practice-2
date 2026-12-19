@@ -2,7 +2,7 @@
 
 План экспериментов с обучением PPO в симуляции PandaPickCube (MuJoCo Playground). Цель — выяснить, как масштаб сбора опыта, веса функции награды и шаг обновления PPO влияют на перенос куба к цели.
 
-**Статус:** код и план подготовлены. Обучение и инференс не проводились. Знак «—» в полях результатов означает, что измерений нет.
+**Статус:** baseline обучен и проверен на 10 эпизодах. Знак «—» означает, что итоговые измерения для варианта ещё не сохранены. [Подробные результаты и кривая обучения](results/README.md).
 
 В основе проекта — [официальный шаблон Practice_1 Яндекс Практикума](https://sourcecraft.dev/practicum/ap-physicalai-1/commit/70ea0fe0e039846126bd0f87f38738b710a0d515).
 
@@ -31,7 +31,7 @@ Baseline использует стандартные настройки шабл
 
 | Эксперимент | Команда запуска | Финальный `mean_reward` | Δ награды к baseline | SR из 10 | Δ SR, п. п. | Время | Поведение |
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
-| `baseline` | `python3 train.py --exp_name baseline` | — | — | — | — | — | — |
+| `baseline` | `python3 train.py --exp_name baseline` | 1346,03 | 0 | 9/10 | 0 | 4456 с | 10 из 10 захватов; в одном эпизоде куб остался в 0,0505 м от цели |
 | `num_envs_2048` | `python3 train.py --exp_name num_envs_2048 --num_envs 2048` | — | — | — | — | — | — |
 | `box_target_strong` | `python3 train.py --exp_name box_target_strong --reward-weight box_target=40` | — | — | — | — | — | — |
 | `qpos_strong` | `python3 train.py --exp_name qpos_strong --reward-weight robot_target_qpos=30` | — | — | — | — | — | — |
